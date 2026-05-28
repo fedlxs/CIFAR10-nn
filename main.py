@@ -32,7 +32,7 @@ img, label = training_dataset[0]
 
 loader = DataLoader(
     training_dataset,
-    num_workers=0,
+    num_workers=4,
     batch_size=32,
     shuffle = True,
 )
@@ -44,13 +44,14 @@ class Model(nn.Module):
         self.ReLU1 = nn.ReLU()
         self.layers = nn.Sequential(self.layer1, self.ReLU1 )
         for i in range(num_layers):
+            self.layes.append(nn.Dropout(p=0.2))
             self.layers.append(nn.Linear(layer_size, layer_size))
             self.layers.append(nn.ReLU())
         self.layers.append(nn.Linear(layer_size,10))
     def forward(self, x):
         return self.layers(x)
 if __name__ == '__main__':
-    my_model = Model(3,5,3072)
+    my_model = Model(8,12,3072)
     loss_fn = torch.nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(my_model.parameters(), lr=1e-3)
     num_epochs = 10
@@ -75,7 +76,7 @@ if __name__ == '__main__':
         for data in loader_eval:
             imgs, labels = data
             total_imgs += len(imgs)
-            print(f"total images: {total_imgs}")
+
             imgs_flat = torch.flatten(imgs, start_dim=1)
             predictions = torch.argmax(my_model(imgs_flat), dim=1)
             true_predictions += (predictions == labels).sum().item()
