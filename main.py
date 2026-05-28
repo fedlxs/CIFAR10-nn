@@ -68,13 +68,17 @@ if __name__ == '__main__':
             loss.backward()
             optimizer.step()
             optimizer.zero_grad()
-    accurate_predictions = 0
+    true_predictions = 0
     my_model.eval()
+    total_imgs = 0
     with torch.no_grad():
         for data in loader_eval:
-            img, label = data
-            img_flat = torch.flatten(img, start_dim=1)
-            prediction = my_model(img_flat)
-            print()
+            imgs, labels = data
+            total_imgs += len(imgs)
+            print(f"total images: {total_imgs}")
+            imgs_flat = torch.flatten(imgs, start_dim=1)
+            predictions = torch.argmax(my_model(imgs_flat), dim=1)
+            true_predictions += (predictions == labels).sum().item()
+    print(f"The final accuracy is {true_predictions/total_imgs}%")
 
 
